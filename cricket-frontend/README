@@ -1,0 +1,15 @@
+# Cricket Full Stack Web App
+
+## Tech Stack
+- Frontend: React
+- Backend: Node.js, Express
+- Database: (MongoDB if used)
+
+## Features
+- User signup/login
+- Player & match data APIs
+- Dynamic UI with API integration
+
+## Project Structure
+- cricket-frontend/
+- cricket-backend/
