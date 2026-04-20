@@ -6,27 +6,7 @@ const matchSchema = new mongoose.Schema({
         required: true,
         unique: true
     },
-    team1: {//for t1
-        type: String,
-        required: true
-    },
-    team2: {
-        type: String,
-        required: true
-    },
-    status: {//who won and all
-        type: String
-    },
-    venue: {
-        type: String
-    },
-    score: {
-        type: String
-    },
-    lastUpdated: {//when was the data last updated
-        type: Date,
-        default: Date.now
-    }
-});
+    // All other fields dynamically accepted
+}, { strict: false });
 
 module.exports = mongoose.model("Match", matchSchema);//exporting the module

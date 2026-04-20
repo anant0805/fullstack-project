@@ -29,6 +29,34 @@
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+
+    <div class="toast-overlay">
+      <div class="toast-wrap" id="welcomeToastWrap">
+        <div class="toast-bubble">
+          <span style="font-size:16px">🏏</span>
+          <div class="toast-text" id="welcomeToastText">Welcome!</div>
+        </div>
+        <svg class="bear" viewBox="0 0 120 120" style="width: 120px; height: 120px;">
+          <path d="M10 35 Q5 40 10 50 Q15 60 25 55 Q35 50 30 35 Q25 20 10 35" fill="#5D4037" /> <!-- ear left -->
+          <path d="M110 35 Q115 40 110 50 Q105 60 95 55 Q85 50 90 35 Q95 20 110 35" fill="#5D4037" /> <!-- ear right -->
+          <circle cx="60" cy="70" r="50" fill="#5D4037" /> <!-- face -->
+          <circle cx="45" cy="65" r="5" fill="white" /> <!-- eye left -->
+          <circle cx="75" cy="65" r="5" fill="white" /> <!-- eye right -->
+          <circle cx="45" cy="65" r="2.5" fill="black" /> <!-- pupil left -->
+          <circle cx="75" cy="65" r="2.5" fill="black" /> <!-- pupil right -->
+          <ellipse cx="60" cy="85" r="16" rx="10" fill="#D7CCC8" /> <!-- snout -->
+          <circle cx="60" cy="80" r="3" fill="black" /> <!-- nose -->
+          <path d="M55 90 Q60 95 65 90" stroke="black" fill="none" /> <!-- mouth -->
+          <g id="armRight" class="arm-right">
+            <path d="M100 80 Q120 70 110 40" stroke="#5D4037" strokeWidth="11" strokeLinecap="round" fill="none" />
+          </g>
+          <g id="armLeft" class="arm-left">
+            <path d="M20 80 Q0 70 10 40" stroke="#5D4037" strokeWidth="11" strokeLinecap="round" fill="none" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
     <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.
