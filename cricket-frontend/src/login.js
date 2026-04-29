@@ -656,7 +656,9 @@ function Login({ onLogin }) {
               </form>
             </>
           )}
-
+        </div>
+        <div style={{ textAlign: "center", marginTop: "20px", fontSize: "12px", color: "#888", letterSpacing: "1px" }}>
+          Live Match Data Credits to Cricbuzz
         </div>
       </div>
     </div>

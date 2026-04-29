@@ -93,18 +93,20 @@ function cleanMatch(item) {
     };
 }
 
+// ── Helper: fetch and clean matches from API ──────────────────────────────────
+async function fetchCleanMatches(type) {
+    const response = await axios.get(`${CRICBUZZ_BASE}/matches/v1/${type}`, { headers: apiHeaders() });
+    const typeMatches = response.data?.typeMatches || [];
+    const flatList = flattenMatches(typeMatches);
+    return flatList.map(cleanMatch);
+}
+
 
 // ── Live Matches ───────────────────────────────────────────────────────────────
 // Live chal rahe matches fetch karta hai
 const getLiveMatches = async (req, res) => {
     try {
-        const response = await axios.get(`${CRICBUZZ_BASE}/matches/v1/live`, { // Live matches ka API call
-            headers: apiHeaders() // Headers attach karna
-        });
-
-        const raw = response.data; // API se aaya hua raw data
-        const flatList = flattenMatches(raw.typeMatches || []); // Nested data ko flat list mein banana
-        const cleanMatches = flatList.map(cleanMatch); // Har match ko clean karna
+        const cleanMatches = await fetchCleanMatches("live");
 
         // Upsert to DB so recent tab has data
         await Promise.all( // Sab upserts ek saath chalana
@@ -136,13 +138,7 @@ const getLiveMatches = async (req, res) => {
 // Haal hi mein hue matches fetch karta hai
 const getRecentMatches = async (req, res) => {
     try {
-        const response = await axios.get(`${CRICBUZZ_BASE}/matches/v1/recent`, { // Recent matches ka API call
-            headers: apiHeaders() // Headers attach karna
-        });
-
-        const raw = response.data; // API se aaya data
-        const flatList = flattenMatches(raw.typeMatches || []); // Flat list banana
-        const cleanMatches = flatList.map(cleanMatch); // Saaf karna
+        const cleanMatches = await fetchCleanMatches("recent");
 
         res.status(200).json({ // Success response bhejna
             success: true,
@@ -167,13 +163,7 @@ const getRecentMatches = async (req, res) => {
 // Aane wale matches fetch karta hai
 const getUpcomingMatches = async (req, res) => {
     try {
-        const response = await axios.get(`${CRICBUZZ_BASE}/matches/v1/upcoming`, { // Upcoming matches ka API call
-            headers: apiHeaders() // Headers attach karna
-        });
-
-        const raw = response.data; // API ka data
-        const flatList = flattenMatches(raw.typeMatches || []); // Flat list banana
-        const cleanMatches = flatList.map(cleanMatch); // Saaf karna
+        const cleanMatches = await fetchCleanMatches("upcoming");
 
         res.status(200).json({ // Success response bhejna
             success: true,
@@ -224,17 +214,13 @@ const getMatchesByTeam = async (req, res) => {
     try {
         const team = req.params.teamName; // URL se team ka naam lena
 
-        const liveResponse = await axios.get(`${CRICBUZZ_BASE}/matches/v1/live`, { // Live matches API call
-            headers: apiHeaders() // Headers attach karna
-        });
-
-        const flatList = flattenMatches(liveResponse.data?.typeMatches || []); // Flat list banana
+        const flatList = await fetchCleanMatches("live");
         const liveMatches = flatList.filter(item => { // Sirf us team ke matches filter karna
             const mi = item.matchInfo || {}; // matchInfo nikalna
-            const t1 = (mi.team1?.teamName || "").toLowerCase(); // Team 1 ka naam lowercase
-            const t2 = (mi.team2?.teamName || "").toLowerCase(); // Team 2 ka naam lowercase
+            const t1 = (item.teams?.team1?.teamName || "").toLowerCase(); // Team 1 ka naam lowercase
+            const t2 = (item.teams?.team2?.teamName || "").toLowerCase(); // Team 2 ka naam lowercase
             return t1.includes(team.toLowerCase()) || t2.includes(team.toLowerCase()); // Team naam match karna
-        }).map(cleanMatch); // Filtered matches saaf karna
+        });
 
         const recentMatches = await Match.find({ // Database mein recent matches dhundhna
             $or: [ // Koi bhi team mein naam aaye
@@ -267,15 +253,8 @@ const getFilteredFixtures = async (req, res) => {
         const typeFilter = req.query.type || ""; // Match type filter (test/odi/t20)
         const viewMode = req.query.view || "live"; // Kaunsa view - live, recent ya upcoming
 
-        const endpoint = viewMode === "recent" // View mode ke hisaab se endpoint choose karna
-            ? `${CRICBUZZ_BASE}/matches/v1/recent` // Recent matches endpoint
-            : viewMode === "upcoming"
-                ? `${CRICBUZZ_BASE}/matches/v1/upcoming` // Upcoming matches endpoint
-                : `${CRICBUZZ_BASE}/matches/v1/live`; // Default: live matches endpoint
-
-        const liveRes = await axios.get(endpoint, { headers: apiHeaders() }); // API call karna
-        const flatList = flattenMatches(liveRes.data?.typeMatches || []); // Flat list banana
-        const live = filterMatches(flatList.map(cleanMatch), team, gender, category, typeFilter); // Filters lagana
+        const flatList = await fetchCleanMatches(viewMode);
+        const live = filterMatches(flatList, team, gender, category, typeFilter); // Filters lagana
 
         res.json({ // Response bhejna
             success: true,
